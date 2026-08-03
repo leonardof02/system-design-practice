@@ -1,10 +1,8 @@
 from pydantic.dataclasses import dataclass
 from pydantic import Field
 
-from sqlmodel import Session
-
 from core.domain.exceptions import NotFoundError
-from shortener.infrastructure.models.shortened_url_model import ShortenedUrlModel
+from shortener.domain.abstractions.url_repository import UrlRepository
 
 
 @dataclass
@@ -13,11 +11,11 @@ class RedirectUrlQuery:
 
 
 class RedirectUrlQueryHandler:
-    def __init__(self, session: Session) -> None:
-        self._session = session
+    def __init__(self, url_repository: UrlRepository) -> None:
+        self._url_repository = url_repository
 
     def handle(self, query: RedirectUrlQuery) -> str:
-        url = self._session.get(ShortenedUrlModel, query.short_url)
+        url = self._url_repository.find_by_short_url(query.short_url)
         if not url:
             raise NotFoundError("ShortenedUrl", query.short_url)
         return url.original_url

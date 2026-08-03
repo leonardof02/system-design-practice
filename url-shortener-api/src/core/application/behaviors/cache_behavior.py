@@ -20,9 +20,9 @@ class CacheBehavior(PipelineBehavior):
         cached = self._cache.get(key)
         if cached is not None:
             logger.info(json.dumps({"event": "cache.hit", "key": key}))
-            return cached
+            return json.loads(cached)
 
         result = next_(request)
-        self._cache.set(key, result)
+        self._cache.set(key, json.dumps(result, default=str))
         logger.info(json.dumps({"event": "cache.miss", "key": key}))
         return result

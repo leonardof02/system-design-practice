@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     redis_port: int = 6379
     redis_cache_ttl: int = 300
 
+    shortener_collision_attempts: int = 3
+
     @property
     def database_url(self) -> str:
         return f"postgresql://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"

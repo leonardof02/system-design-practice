@@ -70,8 +70,13 @@ class ShortenUrlCommandHandlerProvider(Provider):
         self,
         url_repository: UrlRepository,
         hash_generator: HashGenerator,
+        settings: Settings,
     ) -> Pipeline[ShortenUrlCommand]:
-        handler = ShortenUrlCommandHandler(url_repository, hash_generator)
+        handler = ShortenUrlCommandHandler(
+            url_repository,
+            hash_generator,
+            max_collision_attempts=settings.shortener_collision_attempts,
+        )
         return Pipeline(
             handler.handle,
             [
@@ -84,14 +89,14 @@ class ShortenUrlCommandHandlerProvider(Provider):
 class RedirectUrlQueryHandlerProvider(Provider):
     @provide(scope=Scope.REQUEST)
     def redirect_url_query_handler(
-        self, session: Session, cache: RedisCache
+        self, url_repository: UrlRepository, cache: RedisCache
     ) -> Pipeline[RedirectUrlQuery]:
-        handler = RedirectUrlQueryHandler(session)
+        handler = RedirectUrlQueryHandler(url_repository)
         return Pipeline(
             handler.handle,
             [
                 LoggingBehavior(),
-                CacheBehavior(cache),
                 ValidationBehavior(RedirectUrlQuery),
+                CacheBehavior(cache),
             ],
         )
