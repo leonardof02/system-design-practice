@@ -1,59 +1,41 @@
 # System Design Patterns
 
-Colección de prototipos para practicar patrones de **system design** y **patrones de diseño** (Gang of Four, CQRS, cache strategies, etc.).
+Monorepo de prototipos para practicar patrones de **system design** y **patrones de diseño** (Gang of Four, CQRS, cache strategies, rate limiting, etc.).
 
-Cada prototipo vive en su **propio repositorio** y se referencia aquí como un **submódulo de git**, de modo que se puede navegar a cada uno directamente desde GitHub.
+Cada prototipo es una carpeta independiente y puede usar **distintas tecnologías o frameworks** (Python, Go, TypeScript, etc.). No hay dependencia entre ellos: se puede explorar, correr y romper cada uno por separado.
 
 ## Prototipos
 
-| Prototipo | Descripción | Repo |
+| Prototipo | Descripción | Tech |
 |---|---|---|
-| [url-shortener-api](./url-shortener-api) | Acortador de URLs con arquitectura hexagonal, CQRS y pipeline de behaviors | [leonardof02/url-shortener-api](https://github.com/leonardof02/url-shortener-api) |
+| [url-shortener-api](./url-shortener-api) | Acortador de URLs: arquitectura hexagonal, CQRS y pipeline de behaviors | Python · FastAPI |
 
 ## Estructura
 
 ```
 system-design-patterns/
 ├── README.md
-├── .gitmodules            # registro de submódulos
-├── prototipo-a/           # submódulo → repositorio propio
-├── prototipo-b/           # submódulo → repositorio propio
+├── prototipo-a/           # cualquier lenguaje/framework
+│   ├── ...                # código, config y README propios
+│   └── .env               # NO se commitea (gitignore por prototipo)
+├── prototipo-b/           # otro lenguaje/framework
 └── ...
 ```
 
 ## Clonar
 
 ```bash
-git clone --recurse-submodules https://github.com/leonardof02/system-design-patterns.git
-```
-
-Para actualizar los submódulos a su último commit:
-
-```bash
-git submodule update --remote
+git clone https://github.com/leonardof02/system-design-patterns.git
 ```
 
 ## Añadir un nuevo prototipo
 
-1. Crea el proyecto dentro de esta carpeta, por ejemplo `rate-limiter/`.
-2. Inicializa y sube su propio repositorio:
+1. Crea la carpeta con el patrón que quieras practicar, por ejemplo `rate-limiter/`.
+2. Usa el stack que prefieras y mantén un `.gitignore` propio (cada prototipo gestiona sus secretos/artefactos).
+3. Actualiza la tabla de prototipos del README y haz commit.
 
-   ```bash
-   cd rate-limiter
-   git init -b main
-   git add .
-   git commit -m "feat: init rate-limiter prototype"
-   gh repo create rate-limiter --public --source=. --remote=origin --push
-   ```
+## Buenas prácticas
 
-3. Desde la raíz, registra el submódulo:
-
-   ```bash
-   cd ..
-   git submodule add https://github.com/<tu-usuario>/rate-limiter.git rate-limiter
-   ```
-
-4. Actualiza este README (tabla de prototipos) y haz commit.
-
-> Nota: los submódulos apuntan a un commit específico. Si modificas código dentro de uno,
-> los cambios se commit-ean en su propio repositorio y luego se actualiza el puntero aquí.
+- No commits secretos: cada prototipo ignora su `.env` y archivos de entorno.
+- Cada prototipo incluye su propio `README.md` con cómo levantarlo.
+- Mantén el repo raíz limpio: solo la tabla de prototipos y las carpetas.
